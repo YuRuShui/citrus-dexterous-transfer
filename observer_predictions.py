@@ -23,7 +23,7 @@ def _read_dataset(role: str) -> dict[str, np.ndarray]:
     force = result["load_force_N"].astype(np.float64)
     loaded = result["loaded"].astype(np.float64)
     if np.any(force < 0.0) or not np.array_equal(loaded, (force > 0.0)):
-        raise RuntimeError(f"invalid Burgers-v2 force/loaded targets: {path}")
+        raise RuntimeError(f"invalid Burgers force/loaded targets: {path}")
     return result
 
 def _observable_loaded(features: np.ndarray) -> np.ndarray:

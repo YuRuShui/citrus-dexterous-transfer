@@ -64,7 +64,7 @@ class MechanicsPrediction:
 
 
 class OnlineMechanicsObserver:
-    """Load only an independently frozen Burgers-v2 ensemble."""
+    """Load only an independently frozen Burgers ensemble."""
 
     def __init__(
         self,
@@ -77,33 +77,33 @@ class OnlineMechanicsObserver:
         manifest_path = model_dir / "ensemble_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if manifest.get("force_target") != "burgers_load_force_N":
-            raise ValueError("Burgers-v2 observer force target mismatch")
+            raise ValueError("Burgers observer force target mismatch")
         semantics = manifest.get("force_semantics", {})
         if semantics.get("lower_dead_zone") is not False:
-            raise ValueError("Burgers-v2 observer cannot have a lower force dead-zone")
+            raise ValueError("Burgers observer cannot have a lower force dead-zone")
         if semantics.get("upper_force_cap_N") is not None:
-            raise ValueError("Burgers-v2 observer cannot cap its force target")
+            raise ValueError("Burgers observer cannot cap its force target")
         if semantics.get("exact_zero_source") != "canonical_policy_visible_all_zero_observation":
-            raise ValueError("Burgers-v2 observer zero gate is not deployable")
+            raise ValueError("Burgers observer zero gate is not deployable")
         if semantics.get("point_force_formula") != "mean_member_p_times_conditional_force":
-            raise ValueError("Burgers-v2 point-force formula mismatch")
+            raise ValueError("Burgers point-force formula mismatch")
         if semantics.get("loaded_gate_role") != "point_and_conservative_activation":
-            raise ValueError("Burgers-v2 loaded gate role mismatch")
+            raise ValueError("Burgers loaded gate role mismatch")
         if axiality_mode not in ("estimated", "radial_worst_case"):
-            raise ValueError("unsupported Burgers-v2 axiality integration mode")
+            raise ValueError("unsupported Burgers axiality integration mode")
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
         self.mean = np.asarray(manifest["feature_mean"], dtype=np.float32)
         self.scale = np.asarray(manifest["feature_scale"], dtype=np.float32)
         if self.mean.shape != (INPUT_DIM,) or self.scale.shape != (INPUT_DIM,):
-            raise ValueError("Burgers-v2 observer normalization shape mismatch")
+            raise ValueError("Burgers observer normalization shape mismatch")
         if (
             not np.all(np.isfinite(self.mean))
             or not np.all(np.isfinite(self.scale))
             or np.any(self.scale <= 0.0)
         ):
-            raise ValueError("Burgers-v2 observer normalization is invalid")
+            raise ValueError("Burgers observer normalization is invalid")
         self.residual_q99_N = float(manifest["calibration_force_residual_q99_N"])
         self.loaded_probability_threshold = float(
             manifest["calibration_loaded_probability_threshold"]
@@ -112,22 +112,22 @@ class OnlineMechanicsObserver:
             manifest.get("zero_evidence_epsilon_gf", 0.0)
         )
         if not np.isfinite(self.residual_q99_N) or self.residual_q99_N < 0.0:
-            raise ValueError("Burgers-v2 conservative residual is invalid")
+            raise ValueError("Burgers conservative residual is invalid")
         if (
             not np.isfinite(self.loaded_probability_threshold)
             or not 0.0 < self.loaded_probability_threshold < 1.0
         ):
-            raise ValueError("Burgers-v2 loaded probability threshold is invalid")
+            raise ValueError("Burgers loaded probability threshold is invalid")
         if (
             not np.isfinite(self.zero_evidence_epsilon_gf)
             or self.zero_evidence_epsilon_gf < 0.0
         ):
-            raise ValueError("Burgers-v2 zero-load epsilon is invalid")
+            raise ValueError("Burgers zero-load epsilon is invalid")
         self.axiality_mode = axiality_mode
         self.models: list[MechanicsObserverNet] = []
         members = manifest.get("members", [])
         if [int(item.get("seed", -1)) for item in members] != list(ENSEMBLE_SEEDS):
-            raise ValueError("Burgers-v2 observer ensemble seed registry mismatch")
+            raise ValueError("Burgers observer ensemble seed registry mismatch")
         for item in members:
             path = model_dir / str(item["file"])
             model = MechanicsObserverNet().to(self.device)

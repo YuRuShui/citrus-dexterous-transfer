@@ -19,7 +19,7 @@ from residual_ppo_wrapper import (
     ResidualActionWrapper,
 )
 from finger_load_distribution import five_finger_force_shares
-from policy_observation import BurgersV2MechanicsState
+from policy_observation import BurgersMechanicsState
 
 
 MR_EXECUTION_PROFILE = "mechanics_aware_residual"
@@ -90,7 +90,7 @@ class MechanicsAwareResidualWrapper(ResidualActionWrapper):
         self,
         env: gym.Env,
         base_controller: str,
-        mechanics_state: BurgersV2MechanicsState,
+        mechanics_state: BurgersMechanicsState,
         attenuation_config: MechanicsRiskAttenuationConfig | None = None,
         raw_residual_limit: float = 40.0,
         speed_residual_limit: float = 100.0,

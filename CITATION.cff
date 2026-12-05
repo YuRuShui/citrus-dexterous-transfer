@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying study when using this software."
 type: software
-title: "Dexterous citrus transfer with Burgers-v2"
+title: "Dexterous citrus transfer with Burgers"
 authors:
   - family-names: Pan
     given-names: Yanyu

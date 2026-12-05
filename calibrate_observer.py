@@ -317,7 +317,7 @@ def freeze() -> dict[str, Any]:
         "asset_version": "calibrated_mechanics_observer",
         "runtime_version": RUNTIME_VERSION,
         "five_member_weights_refit": False,
-        "member_origin": "byte-identical copies of independently frozen Burgers-v2 members",
+        "member_origin": "byte-identical copies of independently frozen Burgers members",
         "fit_data": source_manifest["data"]["fit"],
         "calibration_data": source_manifest["data"]["calibration"],
         "selection_data": "observer calibration only",

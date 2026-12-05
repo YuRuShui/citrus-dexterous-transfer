@@ -1,4 +1,4 @@
-"""Independent collection/fit/freeze toolchain for the Burgers-v2 observer.
+"""Independent collection/fit/freeze toolchain for the Burgers observer.
 
 No command is executed on import.  Collection uses only the synthetic train
 domain.  Privileged mechanics values are written as fit/calibration targets
@@ -19,7 +19,7 @@ import torch
 from torch import nn
 
 from baseline_config import PerturbationProfile
-from simulation_runtime import make_burgers_v2_env, validate_burgers_v2_reset
+from simulation_runtime import make_burgers_env, validate_burgers_reset
 from hand_transfer_baselines import baseline_action
 from observer_targets import (
     OBSERVATION_FEATURE_NAMES,
@@ -74,12 +74,12 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
 def _load_protocol() -> dict[str, Any]:
     value = json.loads(PROTOCOL_PATH.read_text(encoding="utf-8"))
     if value.get("protocol_version") != "observer_training_config":
-        raise RuntimeError("Burgers-v2 protocol version mismatch")
+        raise RuntimeError("Burgers protocol version mismatch")
     observer = value.get("online_observer", {})
     if observer.get("model_version") != MODEL_VERSION:
-        raise RuntimeError("Burgers-v2 observer protocol mismatch")
+        raise RuntimeError("Burgers observer protocol mismatch")
     if observer.get("old_manifest_reuse_allowed") is not False:
-        raise RuntimeError("Burgers-v2 observer protocol permits old manifest reuse")
+        raise RuntimeError("Burgers observer protocol permits old manifest reuse")
     return value
 
 
@@ -101,7 +101,7 @@ def collect(role: str) -> None:
     loaded: list[float] = []
     axiality: list[float] = []
     episode_ids: list[int] = []
-    env = make_burgers_v2_env("train")
+    env = make_burgers_env("train")
     try:
         count = ROLE_EPISODES[role]
         for episode_index in range(count):
@@ -113,7 +113,7 @@ def collect(role: str) -> None:
                 seed=ROLE_SEEDS[role] if episode_index == 0 else None,
                 options=options,
             )
-            validate_burgers_v2_reset(info, "train")
+            validate_burgers_reset(info, "train")
             for step in range(MAX_STEPS):
                 action = baseline_action(observation, step, controller)
                 observation, _, terminated, truncated, info = env.step(action)

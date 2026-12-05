@@ -82,7 +82,7 @@ def privileged_targets(info: Mapping[str, object]) -> dict[str, float]:
         raise ValueError("malformed fruit_virtual_mechanics info")
     version = str(creep.get("burgers_semantics_version", ""))
     if version != "burgers_load_parameters":
-        raise ValueError("observer targets require Burgers-v2 mechanics")
+        raise ValueError("observer targets require Burgers mechanics")
     force = max(0.0, float(creep["load_force_N"]))
     parameter_force = float(creep["parameter_force_N"])
     result = {
@@ -93,9 +93,9 @@ def privileged_targets(info: Mapping[str, object]) -> dict[str, float]:
         "irreversible_displacement_mm": float(creep["irreversible_displacement_mm"]),
     }
     if not np.all(np.isfinite(tuple(result.values()))):
-        raise ValueError("Burgers-v2 target contains NaN/Inf")
+        raise ValueError("Burgers target contains NaN/Inf")
     if not 5.0 <= parameter_force <= 45.0:
-        raise ValueError("Burgers-v2 parameter-force target is outside [5,45] N")
+        raise ValueError("Burgers parameter-force target is outside [5,45] N")
     return result
 
 

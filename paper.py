@@ -1,4 +1,4 @@
-"""Command-line entry points for the six-method Burgers-v2 study."""
+"""Command-line entry points for the six-method Burgers study."""
 
 import argparse
 from contextlib import closing

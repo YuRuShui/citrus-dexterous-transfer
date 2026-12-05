@@ -1,6 +1,6 @@
-# Dexterous citrus transfer with Burgers-v2
+# Dexterous citrus transfer with Burgers
 
-This repository contains the simulation and control code used in the six-method citrus-transfer study. The RM63-B arm follows a fixed task trajectory while the RH56 hand controls grasping and retention. The environment takes 25 MuJoCo steps per 50 ms control action. Burgers-v2 computes a time-dependent deformation proxy from simulated contact loads.
+This repository contains the simulation and control code used in the six-method citrus-transfer study. The RM63-B arm follows a fixed task trajectory while the RH56 hand controls grasping and retention. The environment takes 25 MuJoCo steps per 50 ms control action. Burgers computes a time-dependent deformation proxy from simulated contact loads.
 
 ## Setup
 
@@ -39,7 +39,7 @@ robot-assets/
 
 ```console
 export CITRUS_MESH_DIR=/path/to/robot-assets/assets
-python -c "from simulation_runtime import make_burgers_v2_env; env = make_burgers_v2_env('train'); env.reset(seed=10); env.close()"
+python -c "from simulation_runtime import make_burgers_env; env = make_burgers_env('train'); env.reset(seed=10); env.close()"
 ```
 
 `paper.py train` and `paper.py evaluate` also accept `--mesh-dir`. Both forms take the directory holding the meshes and locate `robot_system.xml` in its parent. The observer collection commands use the environment variable.

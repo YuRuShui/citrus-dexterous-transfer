@@ -1,4 +1,4 @@
-"""Fixed-dimension policy observation wrappers for Burgers-v2."""
+"""Fixed-dimension policy observation wrappers for Burgers."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def observer_feature_vector(
     )
 
 
-class BurgersV2MechanicsState:
+class BurgersMechanicsState:
     """Observer state shared with unchanged residual safety wrappers."""
 
     def __init__(
@@ -98,7 +98,7 @@ class BurgersV2MechanicsState:
         dt_s: float = OBSERVER_DT_S,
     ) -> MechanicsPrediction:
         if self.prediction is None:
-            raise RuntimeError("Burgers-v2 mechanics state used before initialize")
+            raise RuntimeError("Burgers mechanics state used before initialize")
         previous_irr = self.observer.conservative_irreversible_displacement_mm
         prediction = self.observer.update(observation, dt_s)
         current_irr = self.observer.conservative_irreversible_displacement_mm
@@ -126,7 +126,7 @@ class BurgersV2MechanicsState:
 
     def info(self) -> dict[str, Any]:
         if self.prediction is None:
-            raise RuntimeError("Burgers-v2 mechanics state has no prediction")
+            raise RuntimeError("Burgers mechanics state has no prediction")
         return {
             "observer_version": "online_mechanics_observer",
             "force_N": float(self.prediction.force_N),
@@ -148,13 +148,13 @@ class BurgersV2MechanicsState:
         }
 
 
-class BurgersV2ObservationWrapper(gym.Wrapper):
+class BurgersObservationWrapper(gym.Wrapper):
     """Append the fixed 5D observer and optionally the fixed 3D risk vector."""
 
     def __init__(
         self,
         env: gym.Env,
-        state: BurgersV2MechanicsState,
+        state: BurgersMechanicsState,
         *,
         include_risk: bool,
     ) -> None:
@@ -182,7 +182,7 @@ class BurgersV2ObservationWrapper(gym.Wrapper):
         self, observation: Mapping[str, np.ndarray]
     ) -> dict[str, np.ndarray]:
         if self.state.prediction is None:
-            raise RuntimeError("Burgers-v2 observation requested before initialize")
+            raise RuntimeError("Burgers observation requested before initialize")
         result = normalize_observation(observation)
         result[OBSERVER_KEY] = observer_feature_vector(
             self.state.prediction,
@@ -192,7 +192,7 @@ class BurgersV2ObservationWrapper(gym.Wrapper):
         if self.include_risk:
             result[RISK_KEY] = self.state.risk.copy()
         if not self.observation_space.contains(result):
-            raise RuntimeError("Burgers-v2 observation is outside its declared space")
+            raise RuntimeError("Burgers observation is outside its declared space")
         return result
 
     def reset(self, **kwargs: Any):
@@ -212,8 +212,8 @@ class BurgersV2ObservationWrapper(gym.Wrapper):
 
 
 __all__ = [
-    "BurgersV2MechanicsState",
-    "BurgersV2ObservationWrapper",
+    "BurgersMechanicsState",
+    "BurgersObservationWrapper",
     "OBSERVATION_VERSION_94",
     "OBSERVATION_VERSION_97",
     "normalized_force_feature",

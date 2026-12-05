@@ -1,4 +1,4 @@
-"""Burgers-v2 virtual mechanics with separate load and parameter forces.
+"""Burgers virtual mechanics with separate load and parameter forces.
 
 The MuJoCo fruit remains rigid.  ``F_load`` is the true non-negative
 equivalent compression force and is never clipped at the Burgers calibration
@@ -20,7 +20,7 @@ from fruit_virtual_mechanics import (
 )
 
 
-BURGERS_V2_VERSION = "burgers_load_parameters"
+BURGERS_VERSION = "burgers_load_parameters"
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class BurgersMechanicsSnapshot(FruitVirtualMechanicsSnapshot):
 
     burgers_load_force_N: float
     burgers_parameter_force_N: float
-    burgers_semantics_version: str = BURGERS_V2_VERSION
+    burgers_semantics_version: str = BURGERS_VERSION
 
     def as_info(self) -> dict[str, object]:
         result = super().as_info()
@@ -44,7 +44,7 @@ class BurgersMechanicsSnapshot(FruitVirtualMechanicsSnapshot):
             "parameter_force_clipped_to_calibration_domain": True,
         })
         result["creep"] = creep
-        result["mechanics_version"] = BURGERS_V2_VERSION
+        result["mechanics_version"] = BURGERS_VERSION
         return result
 
 
@@ -55,7 +55,7 @@ class BurgersMechanics(FruitVirtualMechanics):
     def snapshot(self) -> BurgersMechanicsSnapshot:
         value = super().snapshot
         if not isinstance(value, BurgersMechanicsSnapshot):
-            raise RuntimeError("Burgers-v2 snapshot type mismatch")
+            raise RuntimeError("Burgers snapshot type mismatch")
         return value
 
     def reset(
@@ -215,7 +215,7 @@ class BurgersMechanics(FruitVirtualMechanics):
 
 
 __all__ = [
-    "BURGERS_V2_VERSION",
+    "BURGERS_VERSION",
     "BurgersMechanicsSnapshot",
     "BurgersMechanics",
 ]

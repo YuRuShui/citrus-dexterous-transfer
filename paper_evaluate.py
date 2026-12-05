@@ -21,6 +21,8 @@ from training_curriculum import curriculum_options
 FRUIT_FIELDS = ("mass_g", "axial_diameter_mm", "radial_diameter_mm")
 PROFILE_ORDER = tuple(f"P{i}" for i in range(1, 9))
 SEED_TAGS = {"P2": "nominal", "P6": "friction_low", "P7": "friction_high", "P8": "transfer_jerk"}
+# This historical byte sequence is part of the published random seed protocol.
+EVALUATION_SEED_NAMESPACE = "burgers_v2_pool48_confirmation_v1"
 
 
 
@@ -55,7 +57,7 @@ def condition(row: dict, paper_profile: str, realization: int = 0) -> tuple[int,
     split, sample = row["split"], row["sample_id"]
     tag = SEED_TAGS.get(profile, "nominal")
     # These seed namespaces reproduce the environmental draws used in the study.
-    key = f"burgers_v2_pool48_confirmation_v1|{split}|{tag}|sample_{sample:04d}|realization_{realization}"
+    key = f"{EVALUATION_SEED_NAMESPACE}|{split}|{tag}|sample_{sample:04d}|realization_{realization}"
     seed = int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big") or 1
     options = {"sample_id": sample}
     if profile in ("P6", "P7"):

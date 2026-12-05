@@ -1,4 +1,4 @@
-"""Independent method registry and factories for Burgers-v2 retraining."""
+"""Independent method registry and factories for Burgers retraining."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from stable_baselines3 import PPO
 from policy_observation import (
     OBSERVATION_VERSION_94,
     OBSERVATION_VERSION_97,
-    BurgersV2MechanicsState,
-    BurgersV2ObservationWrapper,
+    BurgersMechanicsState,
+    BurgersObservationWrapper,
 )
-from simulation_runtime import make_burgers_v2_env
+from simulation_runtime import make_burgers_env
 from mechanics_aware_residual import (
     MechanicsRiskAttenuationConfig,
     MechanicsAwareResidualWrapper,
@@ -32,7 +32,7 @@ from training_curriculum import _load_protocol as load_training_config
 
 
 @dataclass(frozen=True)
-class BurgersV2Method:
+class BurgersMethod:
     method: str
     parent_method: str
     kind: str
@@ -47,19 +47,19 @@ class BurgersV2Method:
     recurrent: bool
 
 
-METHODS: tuple[BurgersV2Method, ...] = (
-    BurgersV2Method("FFC", "FFC", "non_learning", "transfer_reward", 89, "basic_observation_89d", "none", False, False, False, False, False),
-    BurgersV2Method("D-PPO", "D-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "none", False, False, False, False, False),
-    BurgersV2Method("R-PPO", "R-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "ordinary", False, False, False, False, False),
-    BurgersV2Method("MR-PPO", "MR-PPO", "learning", "transfer_reward", 97, OBSERVATION_VERSION_97, "mechanics_aware", False, True, True, False, False),
-    BurgersV2Method("L-MR-PPO", "MR-PPO", "learning", "transfer_reward", 97, OBSERVATION_VERSION_97, "mechanics_aware", False, True, True, False, True),
-    BurgersV2Method("L-R-PPO", "R-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "ordinary", False, False, False, False, True),
+METHODS: tuple[BurgersMethod, ...] = (
+    BurgersMethod("FFC", "FFC", "non_learning", "transfer_reward", 89, "basic_observation_89d", "none", False, False, False, False, False),
+    BurgersMethod("D-PPO", "D-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "none", False, False, False, False, False),
+    BurgersMethod("R-PPO", "R-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "ordinary", False, False, False, False, False),
+    BurgersMethod("MR-PPO", "MR-PPO", "learning", "transfer_reward", 97, OBSERVATION_VERSION_97, "mechanics_aware", False, True, True, False, False),
+    BurgersMethod("L-MR-PPO", "MR-PPO", "learning", "transfer_reward", 97, OBSERVATION_VERSION_97, "mechanics_aware", False, True, True, False, True),
+    BurgersMethod("L-R-PPO", "R-PPO", "learning", "transfer_reward", 94, OBSERVATION_VERSION_94, "ordinary", False, False, False, False, True),
 )
 LEARNING_METHODS = tuple(item.method for item in METHODS if item.kind == "learning")
 ALL_METHODS = tuple(item.method for item in METHODS)
 
 
-def registry_by_method() -> dict[str, BurgersV2Method]:
+def registry_by_method() -> dict[str, BurgersMethod]:
     return {item.method: item for item in METHODS}
 
 
@@ -93,8 +93,8 @@ def make_method_env(
 
     spec = registry_by_method().get(method)
     if spec is None:
-        raise ValueError(f"unknown Burgers-v2 method: {method}")
-    base: gym.Env = make_burgers_v2_env(
+        raise ValueError(f"unknown Burgers method: {method}")
+    base: gym.Env = make_burgers_env(
         split,
         max_episode_seconds=max_episode_seconds,
         damage_lambda=1.0,
@@ -103,12 +103,12 @@ def make_method_env(
     if spec.kind == "non_learning":
         if flatdim(base.observation_space) != 89 or base.action_space.shape != (12,):
             base.close()
-            raise RuntimeError("FFC Burgers-v2 compatibility contract mismatch")
+            raise RuntimeError("FFC Burgers compatibility contract mismatch")
         return base
 
     model_dir = Path(observer_model_dir or OBSERVER_MODEL_DIR)
     safety_config = _load_safety_config()
-    state = BurgersV2MechanicsState(
+    state = BurgersMechanicsState(
         model_dir,
         device=observer_device,
         axiality_mode="estimated",
@@ -133,7 +133,7 @@ def make_method_env(
     elif spec.residual_kind != "none":
         base.close()
         raise RuntimeError(f"unsupported residual kind: {spec.residual_kind}")
-    env = BurgersV2ObservationWrapper(
+    env = BurgersObservationWrapper(
         base,
         state,
         include_risk=spec.policy_risk_vector,
@@ -155,9 +155,9 @@ def build_model(env: gym.Env, method: str, seed: int, *, device: str = "auto"):
 
     spec = registry_by_method().get(method)
     if spec is None or spec.kind != "learning":
-        raise ValueError("build_model requires a Burgers-v2 learning method")
+        raise ValueError("build_model requires a Burgers learning method")
     if int(seed) not in FORMAL_SEEDS:
-        raise ValueError("Burgers-v2 formal seed must be in 10..19")
+        raise ValueError("Burgers formal seed must be in 10..19")
     if spec.recurrent:
         return build_recurrent_model(env, seed=int(seed), device=device)
     protocol = load_training_config()
